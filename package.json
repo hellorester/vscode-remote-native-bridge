@@ -1,0 +1,206 @@
+{
+  "name": "remote-native-bridge",
+  "displayName": "Remote Native Bridge",
+  "publisher": "hellorester",
+  "version": "0.1.1",
+  "icon": "icon.png",
+  "description": "Open and reveal Remote SSH files directly in local desktop apps and Finder/Explorer via local mounts or on-demand SMB reconnect.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hellorester/vscode-remote-native-bridge.git"
+  },
+  "keywords": [
+    "remote",
+    "ssh",
+    "smb",
+    "finder",
+    "explorer",
+    "native",
+    "open",
+    "bridge",
+    "wps",
+    "office"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./src/extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "remoteNativeBridge.open",
+        "title": "Open in Local App",
+        "category": "Remote Native Bridge"
+      },
+      {
+        "command": "remoteNativeBridge.openWith",
+        "title": "Open in Local App With…",
+        "category": "Remote Native Bridge"
+      },
+      {
+        "command": "remoteNativeBridge.reveal",
+        "title": "Reveal in Local File Manager",
+        "category": "Remote Native Bridge"
+      },
+      {
+        "command": "remoteNativeBridge.configure",
+        "title": "Configure Path Mappings",
+        "category": "Remote Native Bridge"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "remoteNativeBridge.open",
+          "when": "remoteName == ssh-remote && resourceScheme == vscode-remote && !explorerResourceIsFolder",
+          "group": "navigation@2.1"
+        },
+        {
+          "command": "remoteNativeBridge.openWith",
+          "when": "remoteName == ssh-remote && resourceScheme == vscode-remote && !explorerResourceIsFolder",
+          "group": "navigation@2.2"
+        },
+        {
+          "command": "remoteNativeBridge.reveal",
+          "when": "remoteName == ssh-remote && resourceScheme == vscode-remote",
+          "group": "navigation@2.3"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "remoteNativeBridge.open",
+          "when": "remoteName == ssh-remote && resourceScheme == vscode-remote",
+          "group": "navigation@2.1"
+        },
+        {
+          "command": "remoteNativeBridge.reveal",
+          "when": "remoteName == ssh-remote && resourceScheme == vscode-remote",
+          "group": "navigation@2.2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "remoteNativeBridge.open",
+          "when": "remoteName == ssh-remote"
+        },
+        {
+          "command": "remoteNativeBridge.openWith",
+          "when": "remoteName == ssh-remote"
+        },
+        {
+          "command": "remoteNativeBridge.reveal",
+          "when": "remoteName == ssh-remote"
+        },
+        {
+          "command": "remoteNativeBridge.configure",
+          "when": "true"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Remote Native Bridge",
+      "properties": {
+        "remoteNativeBridge.mappings": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Mappings from Remote SSH directories to local mounted directories (SMB, NFS, SSHFS, or synced folders). Each mapping can optionally specify an `smbUrl` for on-demand macOS reconnect and a default local `app`.",
+          "items": {
+            "type": "object",
+            "required": [
+              "remoteHost",
+              "remotePath",
+              "localPath"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional friendly label shown in notifications."
+              },
+              "remoteHost": {
+                "type": "string",
+                "description": "SSH host alias from VS Code Remote SSH (e.g. 'windows' or 'devbox'), or '*' to match any SSH host."
+              },
+              "remotePath": {
+                "type": "string",
+                "description": "Remote root directory path (e.g. 'D:/Work' or '/home/user/docs')."
+              },
+              "localPath": {
+                "type": "string",
+                "description": "Local mounted directory path (e.g. '/Volumes/Work', 'Z:\\\\Work', or '/mnt/work')."
+              },
+              "smbUrl": {
+                "type": "string",
+                "description": "Optional macOS SMB URL for on-demand reconnect when localPath is not mounted (e.g. 'smb://user@server/Share')."
+              },
+              "app": {
+                "type": "string",
+                "description": "Optional default local application path or name for this mapping (e.g. '/Applications/wpsoffice.app'). Leave empty to use the OS default app."
+              },
+              "extensions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Optional list of allowed file extensions for Open in Local App (e.g. ['.docx', '.xlsx']). Empty allows all files."
+              }
+            }
+          }
+        },
+        "remoteNativeBridge.apps": {
+          "type": "array",
+          "default": [],
+          "description": "Named local applications shown in 'Open in Local App With…'.",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "path"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "Display name in the QuickPick menu (e.g. 'WPS Office')."
+              },
+              "path": {
+                "type": "string",
+                "description": "Application bundle path or executable (e.g. '/Applications/wpsoffice.app')."
+              }
+            }
+          }
+        },
+        "remoteNativeBridge.appByExtension": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Optional per-extension local application overrides (e.g. { \".docx\": \"/Applications/wpsoffice.app\", \".xlsx\": \"/Applications/Microsoft Excel.app\" })."
+        },
+        "remoteNativeBridge.reconnectTimeoutSeconds": {
+          "type": "number",
+          "default": 90,
+          "minimum": 5,
+          "maximum": 300,
+          "description": "Maximum seconds to wait for an on-demand macOS SMB mount before timing out."
+        }
+      }
+    }
+  }
+}
